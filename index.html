@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>棒球守備觀念大師｜Baseball Defense IQ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚾</span>
+        <div>
+          <h1>棒球守備觀念大師</h1>
+          <p class="subtitle">Baseball Defense IQ Trainer</p>
+        </div>
+      </div>
+      <div id="header-actions" class="header-actions hidden">
+        <span id="current-pos-badge" class="pos-badge"></span>
+        <button id="btn-back-home" class="btn btn-ghost" type="button">更換守備位置</button>
+      </div>
+    </header>
+
+    <!-- 畫面一：選擇守備位置 -->
+    <main id="screen-select" class="screen">
+      <section class="intro-banner">
+        <h2>選擇你的守備位置，開始實戰情境測驗</h2>
+        <p>
+          棒球場上每一球都有正確的站位、補位、傳球順序與戰術判斷。每個守備位置共有 <strong>100 題</strong>（基礎 50 題 + <strong>U12 進階 50 題</strong>）。每次測驗先從基礎題隨機出 <strong>5 題</strong>，只要<strong>連續答對 5 題</strong>，就能立刻解鎖進入 <strong>U12 進階挑戰</strong>！
+        </p>
+      </section>
+
+      <div class="select-layout">
+        <!-- 互動式球場選位圖 -->
+        <div class="diamond-picker-card">
+          <h3>點擊球場位置選擇</h3>
+          <div id="picker-diamond-wrap" class="diamond-wrap">
+            <!-- 由 app.js 動態產生互動式 SVG 球場 -->
+          </div>
+          <p class="hint-text">支援點擊球場守備點或右側卡片選擇位置</p>
+        </div>
+
+        <!-- 9 個守備位置卡片列表 -->
+        <div id="position-grid" class="position-grid">
+          <!-- 由 app.js 動態產生 -->
+        </div>
+      </div>
+    </main>
+
+    <!-- 畫面二：情境答題 -->
+    <main id="screen-quiz" class="screen hidden">
+      <div class="quiz-topbar">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="quiz-progress-text">第 1 / 5 題</span>
+            <span id="quiz-score-text">目前得分：0</span>
+          </div>
+          <div class="progress-bar">
+            <div id="quiz-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="streak-pill" id="quiz-streak-pill">連對：0</div>
+        <div class="level-pill level-basic" id="quiz-level-pill">基礎關卡</div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- 左側：實戰情境球場示意圖 -->
+        <aside class="situation-panel">
+          <div class="situation-header">
+            <span id="sit-concept-tag" class="concept-tag">守備觀念</span>
+            <span id="sit-inning-tag" class="inning-tag"></span>
+          </div>
+
+          <div class="scoreboard-mini">
+            <div class="sb-item">
+              <span class="sb-label">出局數</span>
+              <div id="sb-outs" class="outs-dots" aria-label="出局數"></div>
+            </div>
+            <div class="sb-item">
+              <span class="sb-label">壘包狀況</span>
+              <span id="sb-bases-text" class="sb-value">無人在壘</span>
+            </div>
+          </div>
+
+          <div id="quiz-diamond-wrap" class="diamond-wrap">
+            <!-- 由 app.js 動態繪製當前情境球場 -->
+          </div>
+
+          <div id="sit-ball-legend" class="ball-legend"></div>
+        </aside>
+
+        <!-- 右側：題目、4個選項與詳細解說 -->
+        <section class="question-panel">
+          <h2 id="question-title" class="question-title"></h2>
+          <p id="question-body" class="question-body"></p>
+
+          <div id="options-list" class="options-list" role="radiogroup" aria-label="守備選擇題選項">
+            <!-- 4 個選項由 app.js 產生 -->
+          </div>
+
+          <!-- 答題後顯示的詳細解說區 -->
+          <div id="explanation-box" class="explanation-box hidden" aria-live="polite">
+            <div id="result-banner" class="result-banner"></div>
+            <div class="explanation-section">
+              <h4>核心守備觀念：<span id="exp-concept"></span></h4>
+              <p id="exp-detail"></p>
+            </div>
+            <div class="explanation-actions">
+              <button id="btn-next" class="btn btn-primary" type="button">下一題 →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 畫面三：測驗總結與回顧 -->
+    <main id="screen-summary" class="screen hidden">
+      <section class="summary-hero">
+        <div id="summary-rank-badge" class="rank-badge">金手套級</div>
+        <h2 id="summary-title">測驗完成！</h2>
+        <p id="summary-subtitle"></p>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span class="stat-num" id="stat-correct">0 / 5</span>
+            <span class="stat-label">答對題數</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-accuracy">0%</span>
+            <span class="stat-label">正確率</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-best-streak">0</span>
+            <span class="stat-label">最高連對</span>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button id="btn-retry-pos" class="btn btn-primary" type="button">再挑戰同位置一次</button>
+          <button id="btn-choose-other" class="btn btn-secondary" type="button">選擇其他守備位置</button>
+        </div>
+      </section>
+
+      <section class="review-section">
+        <h3>逐題觀念回顧</h3>
+        <div id="review-list" class="review-list">
+          <!-- 由 app.js 產生 -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="data/questions_P.js"></script>
+  <script src="data/questions_C.js"></script>
+  <script src="data/questions_1B.js"></script>
+  <script src="data/questions_2B.js"></script>
+  <script src="data/questions_3B.js"></script>
+  <script src="data/questions_SS.js"></script>
+  <script src="data/questions_LF.js"></script>
+  <script src="data/questions_CF.js"></script>
+  <script src="data/questions_RF.js"></script>
+  <script src="data/questions_U12_P.js"></script>
+  <script src="data/questions_U12_C.js"></script>
+  <script src="data/questions_U12_1B.js"></script>
+  <script src="data/questions_U12_2B.js"></script>
+  <script src="data/questions_U12_3B.js"></script>
+  <script src="data/questions_U12_SS.js"></script>
+  <script src="data/questions_U12_LF.js"></script>
+  <script src="data/questions_U12_CF.js"></script>
+  <script src="data/questions_U12_RF.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
