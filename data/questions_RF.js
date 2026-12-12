@@ -72,8 +72,8 @@ QUESTIONS.push(
   {
     id: 'RF-6', position: 'RF', title: '右外野與中外野之間的飛球，中外野手喊聲時的禮讓',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '2局下・平手',
-    ball: { type: 'fly', from: 'HP', to: 'CF', label: '右中外野之間高飛球' }, concept: '中外野手喊「我有！」時立刻大喊「你接！」讓開並跑到他身後補位',
-    question: '打者打出右外野與中外野之間的飛球，你和中外野手同時衝過去。當聽到中外野手大喊「我有！（Mine!）」時，你該？',
+    ball: { type: 'fly', from: 'HP', to: 'CF', label: '右中外野之間高飛球' }, concept: '中外野手喊「My ball!」時立刻大喊「你接！」讓開並跑到他身後補位',
+    question: '打者打出右外野與中外野之間的飛球，你和中外野手同時衝過去。當聽到中外野手大喊「My ball! My ball!」時，你該？',
     options: [
       '繼續搶著接',
       '大喊「你接！（Yours!）」並煞車讓開，同時跑到中外野手「後方」補位保護！',
@@ -81,7 +81,7 @@ QUESTIONS.push(
       '跑去一壘'
     ],
     correctIndex: 1,
-    explanation: '中外野手是外野小隊長，聽到他喊「我有！」就大方禮讓，並立刻繞到他身後當後盾！這樣既不會相撞，萬一球彈出來也能幫忙撿！'
+    explanation: '中外野手是外野小隊長，聽到他喊「My ball!」就大方禮讓，並立刻繞到他身後當後盾！這樣既不會相撞，萬一球彈出來也能幫忙撿！'
   },
   {
     id: 'RF-7', position: 'RF', title: '二壘手後方或一壘後方淺飛球，外野手的優先權',
@@ -90,12 +90,12 @@ QUESTIONS.push(
     question: '打者打出二壘手後方草皮上的小高飛球，二壘手背對外野往後退著追，而你從右外野正面衝過來接得到！這時應該？',
     options: [
       '靜靜看二壘手往後退著接',
-      '大聲連續喊「我有！我有！（Mine! Mine!）」請二壘手閃開，由正面迎球的你穩穩接殺！',
+      '大聲連續喊「My ball! My ball!」請二壘手閃開，由正面迎球的你穩穩接殺！',
       '停下來拍手',
       '跑去牆邊'
     ],
     correctIndex: 1,
-    explanation: '正面往前跑的外野手看得最清楚也最不會跌倒！只要判斷自己接得到，就大膽且大聲地喊出「我有！」接下來！'
+    explanation: '正面往前跑的外野手看得最清楚也最不會跌倒！只要判斷自己接得到，就大膽且大聲地喊出「My ball!」接下來！'
   },
   {
     id: 'RF-8', position: 'RF', title: '一壘有人打者擺短打時，右外野手的跑位',
@@ -310,16 +310,16 @@ QUESTIONS.push(
   {
     id: 'RF-23', position: 'RF', title: '右外野手在「一壘方向平飛界外球，一壘手與右外野手都追」',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '2局上・平手',
-    ball: { type: 'fly', from: 'HP', to: '1B', label: '一壘後方界外高飛球' }, concept: '正面迎球的右外野手若追得到，大喊「我有！」主動接下',
+    ball: { type: 'fly', from: 'HP', to: '1B', label: '一壘後方界外高飛球' }, concept: '正面迎球的右外野手若追得到，大喊「My ball!」主動接下',
     question: '打者打出一壘後方界外草皮的小高飛球，一壘手背對外野往後追，而你從右外野正面衝過來接得到！這時應該？',
     options: [
       '讓一壘手往後倒退著接',
-      '大聲喊「我有！我有！（Mine! Mine!）」請一壘手讓開，由正面視野清楚的右外野手穩穩接殺！',
+      '大聲喊「My ball! My ball!」請一壘手讓開，由正面視野清楚的右外野手穩穩接殺！',
       '跑回右外野不動',
       '推一壘手一把'
     ],
     correctIndex: 1,
-    explanation: '外野手永遠對背對球的內野手擁有優先權！大喊一聲「我有！」，一壘手聽到了就會立刻煞車閃開，兩個人都不會受傷！'
+    explanation: '外野手永遠對背對球的內野手擁有優先權！大喊一聲「My ball!」，一壘手聽到了就會立刻煞車閃開，兩個人都不會受傷！'
   },
   {
     id: 'RF-24', position: 'RF', title: '右外野手補位一壘後方時，距離一壘壘包要隔多遠？',
@@ -534,11 +534,11 @@ QUESTIONS.push(
   {
     id: 'RF-39', position: 'RF', title: '在「右外野與中外野之間」跟中外野手一樣有責任喊聲嗎？',
     outs: 0, bases: { first: false, second: false, third: false }, inningContext: '2局下・平手',
-    ball: { type: 'fly', from: 'HP', to: 'RF', label: '右中外野間的飛球，中外野手沒喊聲' }, concept: '如果自己離球更近、中外野手沒喊聲，右外野手要大聲喊「我來！」接下',
+    ball: { type: 'fly', from: 'HP', to: 'RF', label: '右中外野間的飛球，中外野手沒喊聲' }, concept: '如果自己離球更近、中外野手沒喊聲，右外野手要大聲喊「My ball!」接下',
     question: '高飛球落在右外野與中外野之間，這次打得比較偏右邊，中外野手離比較遠沒有喊聲，而你衝過來穩穩接得到。你應該？',
     options: [
       '等中外野手先喊才敢接',
-      '主動大聲喊「我來！我來！（Mine!）」衝過去接殺！不讓球落地變成安打！',
+      '主動大聲喊「My ball! My ball!」衝過去接殺！不讓球落地變成安打！',
       '停下來看球掉地上',
       '跑去一壘'
     ],
@@ -692,7 +692,7 @@ QUESTIONS.push(
     question: '在國小社區棒球隊裡，教練最喜歡看到右外野手展現哪三個好表現？',
     options: [
       '站著發呆、只接高飛球不補位、慢慢丟高拋球',
-      '每球傳一壘都主動去補位、積極喊「我有！」接飛球、安打球穩穩擋住並低平回傳轉傳手！',
+      '每球傳一壘都主動去補位、積極喊「My ball!」接飛球、安打球穩穩擋住並低平回傳轉傳手！',
       '躲在牆壁後面、從不喊聲、只跟一壘手聊天',
       '每一球都飛撲'
     ],

@@ -31,7 +31,7 @@ QUESTIONS.push(
     id: 'CF-U12-3', level: 'advanced', position: 'CF', title: '右中外野平飛球，右外野手大喊飛撲時中外野手的禁區',
     outs: 0, bases: { first: true, second: false, third: false }, inningContext: '4局上・平手',
     ball: { type: 'fly', from: 'HP', to: 'RF', label: '右中外野平飛球，右外野手喊聲飛撲' }, concept: '隊友已喊聲飛撲，另一人絕不能一起飛撲，立刻繞到他身後當牆壁擋球',
-    question: '無人出局一壘有人，打者打出右中外野間低平飛球，右外野手大喊「我撲！（I got it!）」並飛撲出去！這時候旁邊的中外野手千萬不能做什麼？',
+    question: '無人出局一壘有人，打者打出右中外野間低平飛球，右外野手大喊「My ball!（我撲）」並飛撲出去！這時候旁邊的中外野手千萬不能做什麼？',
     options: [
       '立刻減速並繞到右外野手身後三步處，準備接住漏過去的球',
       '用眼睛看著一壘跑者有沒有繞過二壘，準備撿球後立刻傳向三壘',
@@ -114,16 +114,16 @@ QUESTIONS.push(
   {
     id: 'CF-U12-9', level: 'advanced', position: 'CF', title: '二游後方小飛球內野手沒喊聲時的領導力',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '2局下・平手',
-    ball: { type: 'fly', from: 'HP', to: '2B', label: '二壘後方草皮淺飛球，內野手一直往後退卻沒人喊聲' }, concept: '中外野手正面衝過來視野最好，只要追得到立刻大喊「我有！」主導接球',
+    ball: { type: 'fly', from: 'HP', to: '2B', label: '二壘後方草皮淺飛球，內野手一直往後退卻沒人喊聲' }, concept: '中外野手正面衝過來視野最好，只要追得到立刻大喊「My ball!」主導接球',
     question: '打者打出二壘與游擊手後方的小高飛球，二壘手跟游擊手都背對著球往後退，而且兩個人都沒喊聲快撞在一起了！你在中外野全力衝過來確定接得到，應該？',
     options: [
       '先停下來讓距離更近的游擊手或二壘手喊聲，自己退後準備撿漏球',
-      '用力大喊「我有！我有！」讓二游立刻煞車閃開，由正面衝的你接殺',
+      '用力大喊「My ball! My ball!」讓二游立刻煞車閃開，由正面衝的你接殺',
       '大喊「你接！」叫游擊手接球，同時自己往前衝去撞開二壘手',
       '放慢速度並用單手往旁邊揮手，示意由左右外野手從側面切進來接'
     ],
     correctIndex: 1,
-    explanation: '中外野手的一聲大喊「我有！」就是內野手的救命稻草！立刻解決兩位內野手背對球互撞的危機，穩穩把這球接殺下來。'
+    explanation: '中外野手的一聲大喊「My ball!」就是內野手的救命稻草！立刻解決兩位內野手背對球互撞的危機，穩穩把這球接殺下來。'
   },
   {
     id: 'CF-U12-10', level: 'advanced', position: 'CF', title: '一三壘有人中外野淺飛球接殺，三壘跑者假衝誘傳',
@@ -212,8 +212,8 @@ QUESTIONS.push(
   {
     id: 'CF-U12-16', level: 'advanced', position: 'CF', title: '左中外野深遠飛球接殺後的傳球（一二壘有人）',
     outs: 0, bases: { first: true, second: true, third: false }, inningContext: '5局上・平手',
-    ball: { type: 'fly', from: 'HP', to: 'CF', label: '左中外野深遠飛球，中外野手喊「我有！」接殺' }, concept: '接殺後立刻轉身墊步對準出來接應的游擊手或三壘方向低平傳出阻止衝三壘',
-    question: '無人出局一二壘有人，你衝到左中外野深處大喊「我有！」穩穩接殺了高飛球。此時二壘跑者踩壘準備衝三壘，你接殺後應該立刻對準哪裡傳？',
+    ball: { type: 'fly', from: 'HP', to: 'CF', label: '左中外野深遠飛球，中外野手喊「My ball!」接殺' }, concept: '接殺後立刻轉身墊步對準出來接應的游擊手或三壘方向低平傳出阻止衝三壘',
+    question: '無人出局一二壘有人，你衝到左中外野深處大喊「My ball!」穩穩接殺了高飛球。此時二壘跑者踩壘準備衝三壘，你接殺後應該立刻對準哪裡傳？',
     options: [
       '先傳給左外野手，因為左外野手正面對著三壘且距離三壘比較近',
       '迅速把球平傳給站在一壘的一壘手，防止一壘跑者偷跑二壘',
@@ -380,16 +380,16 @@ QUESTIONS.push(
   {
     id: 'CF-U12-28', level: 'advanced', position: 'CF', title: '中外野手與右外野手追右中外野高飛球時早早喊聲的必要',
     outs: 2, bases: { first: false, second: true, third: false }, inningContext: '5局上・領先 1 分',
-    ball: { type: 'fly', from: 'HP', to: 'CF', label: '右中外野間高飛球，兩人追球' }, concept: '早早大喊「我有！」，隊友才有足夠煞車距離閃開並繞後補位',
+    ball: { type: 'fly', from: 'HP', to: 'CF', label: '右中外野間高飛球，兩人追球' }, concept: '早早大喊「My ball!」，隊友才有足夠煞車距離閃開並繞後補位',
     question: '兩人出局二壘有人，打者打出右中外野高飛球。為什麼中外野手追球時不能等到最後一秒才小聲喊「我接」？',
     options: [
-      '必須確定追得到就早早大喊「我有！」，隊友才有時間急停繞後不互撞',
+      '必須確定追得到就早早大喊「My ball!」，隊友才有時間急停繞後不互撞',
       '因為主審規定外野手喊聲必須在球剛離棒時就喊出來才算有效',
       '因為太晚喊的話，二壘跑者就會利用這個時間提早跑向三壘',
       '因為太晚喊聲音會被風吹散，右外野手聽不到就會直接放棄追球'
     ],
     correctIndex: 0,
-    explanation: '保護自己也保護隊友！全速衝刺時人的煞車需要距離，越早大喊「我有！」，隊友就越安全。'
+    explanation: '保護自己也保護隊友！全速衝刺時人的煞車需要距離，越早大喊「My ball!」，隊友就越安全。'
   },
   {
     id: 'CF-U12-29', level: 'advanced', position: 'CF', title: '壘上無人面對下墜平飛球，沒把握飛撲時的取捨',
@@ -688,7 +688,7 @@ QUESTIONS.push(
   {
     id: 'CF-U12-50', level: 'advanced', position: 'CF', title: 'U12 進階中外野手的領袖典範',
     outs: 0, bases: { first: false, second: false, third: false }, inningContext: '賽後總結',
-    ball: { type: 'none', from: 'CF', to: 'CF', label: '全能外野指揮官中外野手' }, concept: '大聲喊「我有！」主導接球、主動補二壘與左右外野、依風向局勢調站位並墊步轉傳',
+    ball: { type: 'none', from: 'CF', to: 'CF', label: '全能外野指揮官中外野手' }, concept: '大聲喊「My ball!」主導接球、主動補二壘與左右外野、依風向局勢調站位並墊步轉傳',
     question: '在 U12 進階比賽中，教練挑選「中外野手」作為全場外野小隊長，最看重他哪幾項頂級能力？',
     options: [
       '只要跑得夠快把正中外野守好就好，左右交界球都禮讓給兩邊外野手',

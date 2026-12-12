@@ -16,9 +16,12 @@
           <p class="subtitle">Baseball Defense IQ Trainer</p>
         </div>
       </div>
-      <div id="header-actions" class="header-actions hidden">
-        <span id="current-pos-badge" class="pos-badge"></span>
-        <button id="btn-back-home" class="btn btn-ghost" type="button">更換守備位置</button>
+      <div class="header-right">
+        <button id="btn-sound-toggle" class="btn btn-sound-toggle" type="button" aria-pressed="true" title="切換棒球音效">🔊 音效：開</button>
+        <div id="header-actions" class="header-actions hidden">
+          <span id="current-pos-badge" class="pos-badge"></span>
+          <button id="btn-back-home" class="btn btn-ghost" type="button">更換守備位置</button>
+        </div>
       </div>
     </header>
 
@@ -29,6 +32,11 @@
         <p>
           棒球場上每一球都有正確的站位、補位、傳球順序與戰術判斷。每個守備位置共有 <strong>100 題</strong>（基礎 50 題 + <strong>U12 進階 50 題</strong>）。每次測驗先從基礎題隨機出 <strong>5 題</strong>，只要<strong>連續答對 5 題</strong>，就能立刻解鎖進入 <strong>U12 進階挑戰</strong>！
         </p>
+      </section>
+
+      <!-- 金手套收集圖鑑 -->
+      <section id="trophy-case" class="trophy-case" aria-label="金手套圖鑑">
+        <!-- 由 app.js 動態產生 -->
       </section>
 
       <div class="select-layout">

@@ -30,8 +30,8 @@ QUESTIONS.push(
   {
     id: 'LF-3', position: 'LF', title: '左中外野交界飛球的禮讓與補位',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '3局上・平手',
-    ball: { type: 'fly', from: 'HP', to: 'CF', label: '左中外野之間的飛球' }, concept: '中外野手喊「我有！」時禮讓，並繞到中外野手後方補位',
-    question: '打者打出左外野和中外野之間的高飛球，你跟中外野手同時跑過去追。當你聽到中外野手大喊「我有！（Mine!）」時，你該？',
+    ball: { type: 'fly', from: 'HP', to: 'CF', label: '左中外野之間的飛球' }, concept: '中外野手喊「My ball!」時禮讓，並繞到中外野手後方補位',
+    question: '打者打出左外野和中外野之間的高飛球，你跟中外野手同時跑過去追。當你聽到中外野手大喊「My ball! My ball!」時，你該？',
     options: [
       '繼續硬跳起來搶接',
       '大喊「你接！（Yours!）」立刻煞車讓開，並跑到中外野手「後方約 3~4 步」補位保護！',
@@ -76,12 +76,12 @@ QUESTIONS.push(
     question: '打者打出游擊手後方的小高飛球，游擊手背對你往後退追，而你從左外野正面衝過來接得到！這時你應該？',
     options: [
       '安靜跑過來等游擊手接',
-      '大聲連續喊「我有！我有！（Mine! Mine!）」請游擊手讓開，由正面看球的你穩穩接殺！',
+      '大聲連續喊「My ball! My ball!」請游擊手讓開，由正面看球的你穩穩接殺！',
       '停在草皮上拍手',
       '推開游擊手'
     ],
     correctIndex: 1,
-    explanation: '記住黃金原則：「往前跑的人比往後退的人好接十倍！」只要判斷你衝過來接得到，一定要大聲喊「我有！」讓游擊手閃開！'
+    explanation: '記住黃金原則：「往前跑的人比往後退的人好接十倍！」只要判斷你衝過來接得到，一定要大聲喊「My ball!」讓游擊手閃開！'
   },
   {
     id: 'LF-7', position: 'LF', title: '外野手接球前的「預備姿勢（Ready Position）」',
@@ -296,11 +296,11 @@ QUESTIONS.push(
   {
     id: 'LF-22', position: 'LF', title: '左外野手與三壘手之間的「小高飛球」',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '4局上・平手',
-    ball: { type: 'fly', from: 'HP', to: '3B', label: '三壘線邊後方草皮小飛球' }, concept: '正面衝前接球視野好，大喊「我有！」主動接下',
+    ball: { type: 'fly', from: 'HP', to: '3B', label: '三壘線邊後方草皮小飛球' }, concept: '正面衝前接球視野好，大喊「My ball!」主動接下',
     question: '打者打出三壘線邊後方草皮的小飛球，三壘手和游擊手都背對著球往後退，而你從左外野正面衝過來接得到！這時候？',
     options: [
       '停下來讓三壘手往後退著接',
-      '大聲喊「我有！我有！（Mine! Mine!）」衝過去正面穩穩接殺！',
+      '大聲喊「My ball! My ball!」衝過去正面穩穩接殺！',
       '跑去二壘',
       '大叫「不要接！」'
     ],
@@ -534,16 +534,16 @@ QUESTIONS.push(
   {
     id: 'LF-39', position: 'LF', title: '左外野手和中外野手之間，如果「中外野手一直沒有喊聲」怎麼辦？',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '5局上・平手',
-    ball: { type: 'fly', from: 'HP', to: 'LF', label: '左中外野間的飛球，沒人喊聲' }, concept: '自己判斷接得到就大聲喊「我來！我來！」，主動承擔責任不讓球落地',
+    ball: { type: 'fly', from: 'HP', to: 'LF', label: '左中外野間的飛球，沒人喊聲' }, concept: '自己判斷接得到就大聲喊「My ball! My ball!」，主動承擔責任不讓球落地',
     question: '高飛球打在左外野與中外野之間，你發現中外野手好像太遠或沒喊聲，而你跑過去接得到！這時應該？',
     options: [
       '等中外野手先喊才敢動',
-      '自己大聲喊「我來！我來！（Mine! Mine!）」衝過去穩穩接殺！絕不能讓球白白掉在地上！',
+      '自己大聲喊「My ball! My ball!」衝過去穩穩接殺！絕不能讓球白白掉在地上！',
       '兩個人一起停下來看',
       '跑回休息區'
     ],
     correctIndex: 1,
-    explanation: '雖然中外野手有優先權，但如果他距離較遠或沒喊聲，左外野手只要大聲喊出「我來！」就能主動接管這顆球，千萬不要互相客氣喔！'
+    explanation: '雖然中外野手有優先權，但如果他距離較遠或沒喊聲，左外野手只要大聲喊出「My ball!」就能主動接管這顆球，千萬不要互相客氣喔！'
   },
   {
     id: 'LF-40', position: 'LF', title: '左外野手在換局時，如果上一局最後出局的是捕手…',
@@ -675,15 +675,15 @@ QUESTIONS.push(
     id: 'LF-49', position: 'LF', title: '左外野手接球時「隊友喊聲太晚」或「互相禮讓」',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '6局上・領先 1 分',
     ball: { type: 'fly', from: 'HP', to: 'LF', label: '游擊手跟左外野手之間的小飛球' }, concept: '外野手喊聲要有自信且大聲，越早喊隊友越安全',
-    question: '左外野手衝過來接小飛球時，什麼時候大喊「我有！」最安全？',
+    question: '左外野手衝過來接小飛球時，什麼時候大喊「My ball!」最安全？',
     options: [
       '球快碰到手套的那一秒才小聲喊',
-      '一確定自己追得到這顆球，就立刻在跑步途中大聲連續喊「我有！我有！」，讓游擊手和三壘手早早煞車讓開！',
+      '一確定自己追得到這顆球，就立刻在跑步途中大聲連續喊「My ball! My ball!」，讓游擊手和三壘手早早煞車讓開！',
       '接完球才喊',
       '不用喊'
     ],
     correctIndex: 1,
-    explanation: '越早喊聲，內野手就能越早停下來閃開，兩個人絕對不會撞在一起！大聲喊出「我有！」是最有自信、最負責任的外野表現！'
+    explanation: '越早喊聲，內野手就能越早停下來閃開，兩個人絕對不會撞在一起！大聲喊出「My ball!」是最有自信、最負責任的外野表現！'
   },
   {
     id: 'LF-50', position: 'LF', title: '左外野手在社區棒球隊的守護精神',
@@ -692,7 +692,7 @@ QUESTIONS.push(
     question: '在國小社區棒球隊裡，當一個優秀的左外野手，哪三個好習慣最重要？',
     options: [
       '站著發呆、飛撲漏球、慢慢傳球',
-      '每球都主動補位三壘後方、安打球穩穩擋在身前、飛球大聲喊「我有！」並低平傳給轉傳手！',
+      '每球都主動補位三壘後方、安打球穩穩擋在身前、飛球大聲喊「My ball!」並低平傳給轉傳手！',
       '只看內野打擊、不跑動、把球拋很高',
       '離全壘打牆越近越好'
     ],

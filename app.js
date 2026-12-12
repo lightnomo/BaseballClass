@@ -72,6 +72,204 @@ const resultBanner = document.getElementById('result-banner');
 const expConcept = document.getElementById('exp-concept');
 const expDetail = document.getElementById('exp-detail');
 const btnNext = document.getElementById('btn-next');
+const trophyCaseEl = document.getElementById('trophy-case');
+const btnSoundToggle = document.getElementById('btn-sound-toggle');
+
+// =========================================================
+// 🔊 Web Audio API 棒球趣味音效系統（免外部音檔、支援靜音切換）
+// =========================================================
+const SOUND_STORAGE_KEY = 'baseball_sound_enabled_v1';
+const SoundFX = {
+  ctx: null,
+  enabled: localStorage.getItem(SOUND_STORAGE_KEY) !== 'false',
+
+  ensureCtx() {
+    if (!this.enabled) return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  tone(freq, duration, type = 'sine', volume = 0.14, delay = 0, slideTo = null) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  },
+
+  playBatCrack() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    // 短促白噪音模擬木棒清脆擊球聲
+    const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1400;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.28;
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+    this.tone(240, 0.07, 'triangle', 0.16, 0, 95);
+  },
+
+  playCatchPop() {
+    this.tone(180, 0.06, 'sine', 0.16, 0, 75);
+    this.tone(520, 0.05, 'triangle', 0.08, 0.02, 220);
+  },
+
+  playOutCheer() {
+    // 裁判拉弓 OUT! 明亮上揚三音和弦
+    this.tone(523.25, 0.11, 'triangle', 0.14, 0);
+    this.tone(659.25, 0.11, 'triangle', 0.14, 0.08);
+    this.tone(783.99, 0.18, 'triangle', 0.16, 0.16);
+    this.tone(1046.5, 0.26, 'sine', 0.14, 0.25);
+  },
+
+  playWrongBuzz() {
+    // 柔和俏皮的可惜下降音（不刺耳）
+    this.tone(330, 0.14, 'triangle', 0.13, 0, 260);
+    this.tone(247, 0.22, 'triangle', 0.13, 0.13, 196);
+  },
+
+  playGoldUnlock() {
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+    notes.forEach((n, idx) => {
+      this.tone(n, idx === notes.length - 1 ? 0.35 : 0.12, 'triangle', 0.15, idx * 0.075);
+    });
+  }
+};
+
+function updateSoundButtonUI() {
+  if (!btnSoundToggle) return;
+  btnSoundToggle.textContent = SoundFX.enabled ? '🔊 音效：開' : '🔇 音效：關';
+  btnSoundToggle.setAttribute('aria-pressed', String(SoundFX.enabled));
+  btnSoundToggle.classList.toggle('is-muted', !SoundFX.enabled);
+}
+
+if (btnSoundToggle) {
+  updateSoundButtonUI();
+  btnSoundToggle.addEventListener('click', () => {
+    SoundFX.enabled = !SoundFX.enabled;
+    localStorage.setItem(SOUND_STORAGE_KEY, String(SoundFX.enabled));
+    updateSoundButtonUI();
+    if (SoundFX.enabled) SoundFX.playCatchPop();
+  });
+}
+
+// =========================================================
+// 🏆 9 個守備位置「金手套圖鑑」存檔系統
+// =========================================================
+const MEDAL_STORAGE_KEY = 'baseball_defense_medals_v1';
+const MEDAL_RANK = { none: 0, bronze: 1, silver: 2, gold: 3 };
+const MEDAL_META = {
+  none:   { icon: '🧤', label: '未解鎖', cls: 'tier-none' },
+  bronze: { icon: '🥉', label: '銅手套', cls: 'tier-bronze' },
+  silver: { icon: '🥈', label: '銀手套', cls: 'tier-silver' },
+  gold:   { icon: '🏆', label: '金手套', cls: 'tier-gold' }
+};
+
+function loadMedals() {
+  try {
+    const raw = localStorage.getItem(MEDAL_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveMedals(medals) {
+  try {
+    localStorage.setItem(MEDAL_STORAGE_KEY, JSON.stringify(medals));
+  } catch (e) {
+    // 忽略無痕模式儲存錯誤
+  }
+}
+
+function recordPositionMedal(posId, score, total, unlockedAdvanced) {
+  let newTier = 'none';
+  if (unlockedAdvanced && score === total) {
+    newTier = 'gold';
+  } else if (unlockedAdvanced) {
+    newTier = 'silver';
+  } else if (score >= 3) {
+    newTier = 'bronze';
+  }
+
+  const medals = loadMedals();
+  const prev = medals[posId] || { tier: 'none', bestScore: 0, bestTotal: 5 };
+  const improvedTier = MEDAL_RANK[newTier] > MEDAL_RANK[prev.tier];
+  const finalTier = improvedTier ? newTier : prev.tier;
+  const bestScore = Math.max(prev.bestScore || 0, score);
+  const bestTotal = Math.max(prev.bestTotal || 5, total);
+
+  medals[posId] = { tier: finalTier, bestScore, bestTotal };
+  saveMedals(medals);
+  return { newTier, finalTier, improvedTier };
+}
+
+function renderTrophyCase() {
+  if (!trophyCaseEl) return;
+  const medals = loadMedals();
+  const goldCount = POSITIONS.filter((p) => (medals[p.id]?.tier || 'none') === 'gold').length;
+  const earnedCount = POSITIONS.filter((p) => (medals[p.id]?.tier || 'none') !== 'none').length;
+
+  const masterBanner = goldCount === POSITIONS.length
+    ? `<div class="trophy-master-banner">👑 傳奇達成！9 個守備位置全數獲得金手套，你就是球隊的守備總教練！</div>`
+    : '';
+
+  trophyCaseEl.innerHTML = `
+    <div class="trophy-header">
+      <div class="trophy-title">🏆 金手套收集圖鑑</div>
+      <div class="trophy-progress-text">已收集金手套：${goldCount} / 9（已點亮 ${earnedCount} / 9 位置）</div>
+    </div>
+    ${masterBanner}
+    <div class="trophy-grid">
+      ${POSITIONS.map((p) => {
+        const tier = medals[p.id]?.tier || 'none';
+        const meta = MEDAL_META[tier];
+        return `
+          <button class="trophy-slot ${meta.cls}" type="button" data-pos="${p.id}" title="點擊挑戰 ${p.name}">
+            <div class="trophy-icon">${meta.icon}</div>
+            <div class="trophy-pos">${p.id} ${p.name.replace('手', '')}</div>
+            <div class="trophy-tier-label">${meta.label}</div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  trophyCaseEl.querySelectorAll('.trophy-slot').forEach((slot) => {
+    slot.addEventListener('click', () => startQuizForPosition(slot.dataset.pos));
+  });
+}
 
 // 根據選項文字推論球場上的守備動作（移動、補位、傳球、喊聲）
 function inferActionFromOption(optionText, q) {
@@ -88,8 +286,8 @@ function inferActionFromOption(optionText, q) {
   const parts = [];
 
   // 1. 喊聲 / 指揮
-  if (/「我來|Mine|喊聲/.test(activeText)) {
-    callout = '我來！';
+  if (/「我來|「我有|My ball|Mine|喊聲/i.test(activeText)) {
+    callout = 'My ball!';
     parts.push('喊聲接球');
   } else if (/看不到|Lost it/.test(activeText)) {
     callout = '看不到！';
@@ -99,11 +297,11 @@ function inferActionFromOption(optionText, q) {
     parts.push('大聲指揮');
   }
 
-  // 2. 補位 / 移動 / 踩壘
+  // 2. 補位 / 移動 / 踩壘 / 跑往壘包或隊友方向
   if (/補位.*本壘|本壘後方|本壘補位/.test(activeText)) {
     movePt = DIAMOND_COORDS['HP_BACKUP'];
     parts.push('補位本壘後方');
-  } else if (/補位.*一壘|一壘後方|一壘補位/.test(activeText)) {
+  } else if (/補位.*一壘|一壘後方|一壘補位/.test(activeText) && !/交給/.test(activeText)) {
     movePt = /壘包/.test(activeText) ? DIAMOND_COORDS['1B'] : DIAMOND_COORDS['1B_BACKUP'];
     parts.push(/壘包/.test(activeText) ? '補位一壘' : '補位一壘後方');
   } else if (/補位.*三壘|三壘後方|三壘補位/.test(activeText)) {
@@ -112,15 +310,30 @@ function inferActionFromOption(optionText, q) {
   } else if (/補位.*二壘|二壘後方|二壘補位/.test(activeText)) {
     movePt = /壘包/.test(activeText) ? DIAMOND_COORDS['2B'] : DIAMOND_COORDS['2B_BACKUP'];
     parts.push(/壘包/.test(activeText) ? '補位二壘' : '補位二壘後方');
-  } else if (/自踩一壘|踩一壘/.test(activeText)) {
+  } else if (/(衝回|回到|回|跑去|跑回|跑向|趕往|踩|站回|站在|看管|守住|守在).{0,4}一壘/.test(activeText)) {
     movePt = DIAMOND_COORDS['1B'];
-    parts.push('踩一壘');
-  } else if (/自踩二壘|踩二壘/.test(activeText)) {
+    parts.push('衝回一壘壘包');
+  } else if (/(往|跑向|跑去|靠近|協助).{0,4}二壘手/.test(activeText)) {
+    movePt = {
+      x: Math.round((posPt.x + DIAMOND_COORDS['2B_POS'].x) / 2),
+      y: Math.round((posPt.y + DIAMOND_COORDS['2B_POS'].y) / 2)
+    };
+    parts.push('往二壘手方向移動');
+  } else if (/(衝回|回到|回|跑去|跑回|跑向|趕往|進|踩|站回|站在|看管|守住|守在).{0,4}二壘/.test(activeText)) {
     movePt = DIAMOND_COORDS['2B'];
-    parts.push('踩二壘');
-  } else if (/自踩三壘|踩三壘/.test(activeText)) {
+    parts.push('跑向二壘壘包');
+  } else if (/(衝回|回到|回|跑去|跑回|跑向|趕往|踩|站回|站在|看管|守住|守在).{0,4}三壘/.test(activeText)) {
     movePt = DIAMOND_COORDS['3B'];
-    parts.push('踩三壘');
+    parts.push('跑向三壘壘包');
+  } else if (/(衝回|回到|回|跑去|跑回|跑向|趕往|踩|站回|站在|看管|守住|守在).{0,4}本壘/.test(activeText)) {
+    movePt = DIAMOND_COORDS['HP'];
+    parts.push('跑向本壘');
+  } else if (/(往|跑向|跑去|靠近).{0,4}游擊/.test(activeText)) {
+    movePt = DIAMOND_COORDS['SS'];
+    parts.push('往游擊方向移動');
+  } else if (/(往|跑向|跑去|靠近).{0,4}投手/.test(activeText)) {
+    movePt = DIAMOND_COORDS['P'];
+    parts.push('往投手丘移動');
   } else if (/退深|退後|全壘打牆|警戒區/.test(activeText) && !/原地/.test(activeText)) {
     // 往外野退後
     const dx = posPt.x - 200;
@@ -131,7 +344,7 @@ function inferActionFromOption(optionText, q) {
       y: Math.max(36, Math.min(335, Math.round(posPt.y + (dy / len) * 28)))
     };
     parts.push('退後防守');
-  } else if (/前衝|往前衝|衝前|撲接|擋球|擋下|迎球/.test(activeText) && !/原地/.test(activeText)) {
+  } else if (/前衝|往前衝|衝前|撲接|擋球|擋下|迎球|追球|去接|趨前/.test(activeText) && !/原地/.test(activeText)) {
     const target = (q.ball && q.ball.to && (getPosCoord(q.ball.to) || DIAMOND_COORDS[q.ball.to])) || DIAMOND_COORDS.HP;
     const tx = target.x === posPt.x && target.y === posPt.y ? DIAMOND_COORDS.HP.x : target.x;
     const ty = target.x === posPt.x && target.y === posPt.y ? DIAMOND_COORDS.HP.y : target.y;
@@ -144,35 +357,36 @@ function inferActionFromOption(optionText, q) {
       y: Math.round(posPt.y + (dy / len) * step)
     };
     parts.push(/撲/.test(activeText) ? '飛撲搶接' : '前衝迎球');
-  } else if (/中右外野|中外野/.test(activeText) && /移動|靠攏|讓/.test(activeText)) {
+  } else if (/中右外野|中左外野|中外野/.test(activeText) && /移動|靠攏|讓|跑/.test(activeText)) {
     movePt = { x: Math.round((posPt.x + DIAMOND_COORDS.CF.x) / 2), y: Math.round((posPt.y + DIAMOND_COORDS.CF.y) / 2) };
     parts.push('往中外野移動');
-  } else if (/往內野|內野.*移動/.test(activeText)) {
+  } else if (/往內野|內野.*移動|邊線/.test(activeText) && /移動|跑|衝/.test(activeText)) {
     movePt = { x: Math.round((posPt.x + 200) / 2), y: Math.round((posPt.y + 190) / 2) };
     parts.push('往內野靠攏');
   }
 
-  // 3. 傳球 / 轉傳 / 牽制目標
-  if (/(傳|回傳|長傳|轉傳|短傳|甩|丟|給|吊傳|牽制|封殺|阻殺|抓)/.test(activeText)) {
-    if (/(傳|回傳|吊傳|長傳|丟|甩|給).{0,6}(本壘|捕手)/.test(activeText) || /本壘封殺|阻殺本壘|直傳本壘/.test(activeText)) {
+  // 3. 傳球 / 轉傳 / 牽制目標（排除「準備接隊友轉傳」或「預防隊友暴傳」這類被動描述）
+  const throwText = activeText.replace(/(準備接|接應|預防|防止|避免).{0,10}(轉傳|回傳|暴傳|傳球)/g, '');
+  if (/(傳|回傳|長傳|轉傳|短傳|甩|丟|給|吊傳|牽制|封殺|阻殺|抓)/.test(throwText)) {
+    if (/(傳|回傳|吊傳|長傳|丟|甩|給).{0,6}(本壘|捕手)/.test(throwText) || /本壘封殺|阻殺本壘|直傳本壘/.test(throwText)) {
       throwTo = 'HP';
       parts.push('傳向本壘');
-    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}一壘/.test(activeText)) {
+    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}一壘/.test(throwText)) {
       throwTo = '1B';
-      parts.push(/牽制/.test(activeText) ? '牽制一壘' : '傳向一壘');
-    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}二壘/.test(activeText)) {
+      parts.push(/牽制/.test(throwText) ? '牽制一壘' : '傳向一壘');
+    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}二壘/.test(throwText)) {
       throwTo = '2B';
-      parts.push(/牽制/.test(activeText) ? '牽制二壘' : '傳向二壘');
-    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}三壘/.test(activeText)) {
+      parts.push(/牽制/.test(throwText) ? '牽制二壘' : '傳向二壘');
+    } else if (/(傳|回傳|長傳|轉傳|短傳|丟|甩|給|牽制).{0,6}三壘/.test(throwText)) {
       throwTo = '3B';
-      parts.push(/牽制/.test(activeText) ? '牽制三壘' : '傳向三壘');
-    } else if (/(傳|給).{0,5}游擊/.test(activeText)) {
+      parts.push(/牽制/.test(throwText) ? '牽制三壘' : '傳向三壘');
+    } else if (/(傳|給).{0,5}游擊/.test(throwText)) {
       throwTo = 'SS';
       parts.push('傳給游擊手');
-    } else if (/(傳|給|交給).{0,5}投手/.test(activeText)) {
+    } else if (/(傳|給|交給).{0,5}投手/.test(throwText) && !/把一壘交給/.test(throwText)) {
       throwTo = 'P';
       parts.push('傳給投手');
-    } else if (/Cut-off|Relay|轉傳|中繼/i.test(activeText)) {
+    } else if (/Cut-off|Relay|轉傳|中繼/i.test(throwText)) {
       if (q.bases && (q.bases.third || q.bases.second)) {
         throwTo = 'HP';
         parts.push('經 Cut-off 傳本壘');
@@ -192,6 +406,7 @@ function inferActionFromOption(optionText, q) {
   }
 
   return {
+    optionText,
     movePt,
     throwTo,
     callout,
@@ -484,6 +699,18 @@ function renderDiamondSVG(container, options = {}) {
       const stampFill = isGoodOutcome ? '#16a34a' : isScoredOutcome ? '#dc2626' : '#d97706';
       const stampStroke = isGoodOutcome ? '#fde047' : '#ffffff';
 
+      // 接球閃光特效（成功傳球或接殺時在目標點閃耀金色星芒）
+      if (isCorrectMode && targetPt) {
+        actionThrowHtml += `
+          <g transform="translate(${targetPt.x}, ${targetPt.y})">
+            <g class="svg-catch-sparkle">
+              <path d="M 0 -16 L 3.5 -3.5 L 16 0 L 3.5 3.5 L 0 16 L -3.5 3.5 L -16 0 L -3.5 -3.5 Z"
+                fill="#fde047" stroke="#ffffff" stroke-width="1" />
+            </g>
+          </g>
+        `;
+      }
+
       actionBadgeHtml += `
         <g transform="translate(${stampX}, ${stampY})">
           <g class="svg-outcome-stamp">
@@ -589,6 +816,16 @@ function renderDiamondSVG(container, options = {}) {
       }
     }
 
+    if (hasOverlay && actionOverlay.optionText) {
+      const optTxt = actionOverlay.optionText;
+      if (/把一壘交給.*投手|投手補位一壘|補位的投手/.test(optTxt)) {
+        setMoveToCoord('P', DIAMOND_COORDS['1B']);
+      }
+      if (/游擊手.*轉傳|游擊手補位二壘/.test(optTxt)) {
+        setMoveToCoord('SS', DIAMOND_COORDS['2B']);
+      }
+    }
+
     if (hasOverlay && actionOverlay.throwTo) {
       const tTo = actionOverlay.throwTo;
       if (tTo === 'HP' && (highlightPos === 'LF' || highlightPos === 'CF' || highlightPos === 'RF')) {
@@ -614,21 +851,21 @@ function renderDiamondSVG(container, options = {}) {
     }
   }
 
-  // 9 個守備員節點
+  // 9 個守備員節點（Q 版小人造型：球帽 + 球衣 + 守備手套）
   const posNodesHtml = POSITIONS.map((p) => {
     const pt = getPosCoord(p.id);
     const isHighlight = highlightPos === p.id;
     const isWrongHighlight = isHighlight && hasOverlay && actionOverlay.mode === 'wrong';
-    const fill = isWrongHighlight ? '#ef4444' : isHighlight ? '#22c55e' : '#1e293b';
-    const stroke = isHighlight ? '#ffffff' : '#64748b';
+    const jerseyFill = isWrongHighlight ? '#ef4444' : isHighlight ? '#22c55e' : '#1e293b';
+    const capFill = isWrongHighlight ? '#dc2626' : isHighlight ? '#16a34a' : '#2563eb';
+    const stroke = isHighlight ? '#ffffff' : '#94a3b8';
     const textFill = isWrongHighlight ? '#ffffff' : isHighlight ? '#052e16' : '#f8fafc';
-    const r = isHighlight ? 17 : 14;
     const pulseStroke = isWrongHighlight ? '#f87171' : '#4ade80';
     const haloFill = isWrongHighlight ? 'rgba(239,68,68,0.28)' : 'rgba(34,197,94,0.28)';
 
     const calloutHtml = (isHighlight && hasOverlay && actionOverlay.callout)
       ? `
-        <g transform="translate(${pt.x}, ${pt.y - 28})">
+        <g transform="translate(${pt.x}, ${pt.y - 30})">
           <rect x="-26" y="-11" width="52" height="18" rx="9" fill="#ffffff" stroke="${pulseStroke}" stroke-width="1.5" />
           <text x="0" y="2" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${actionOverlay.callout}</text>
         </g>
@@ -655,15 +892,26 @@ function renderDiamondSVG(container, options = {}) {
       ? `<g class="${nodeMoveClass}" ${nodeMoveStyle}>`
       : '';
     const moveWrapEnd = nodeMoveClass ? '</g>' : '';
+    const scale = isHighlight ? 1.12 : 1;
 
     return `
       <g class="${interactive ? 'svg-pos-node' : ''}" ${interactive ? `data-pos="${p.id}"` : ''}>
         ${teammateTrailHtml}
         ${moveWrapStart}
-        ${isHighlight ? `<circle cx="${pt.x}" cy="${pt.y}" r="23" fill="${haloFill}" />` : ''}
-        ${isHighlight && animate ? `<circle cx="${pt.x}" cy="${pt.y}" r="18" fill="none" stroke="${pulseStroke}" stroke-width="2.2" class="svg-pos-pulse" />` : ''}
-        <circle cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" />
-        <text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${textFill}">${p.id}</text>
+        ${isHighlight ? `<circle cx="${pt.x}" cy="${pt.y}" r="24" fill="${haloFill}" />` : ''}
+        ${isHighlight && animate ? `<circle cx="${pt.x}" cy="${pt.y}" r="19" fill="none" stroke="${pulseStroke}" stroke-width="2.2" class="svg-pos-pulse" />` : ''}
+        <g transform="translate(${pt.x}, ${pt.y}) scale(${scale})">
+          <ellipse cx="0" cy="11.5" rx="8.5" ry="2.6" fill="rgba(0,0,0,0.34)" />
+          <!-- 守備手套 -->
+          <ellipse cx="-9.5" cy="2" rx="3.4" ry="4" fill="#b45309" stroke="#fde68a" stroke-width="1" />
+          <!-- 球衣身體（顯示位置代號） -->
+          <rect class="svg-pos-jersey" x="-8" y="-2.5" width="16" height="12" rx="4" fill="${jerseyFill}" stroke="${stroke}" stroke-width="1.5" />
+          <text x="0" y="6.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="${textFill}">${p.id}</text>
+          <!-- Q版頭與棒球帽 -->
+          <circle cx="0" cy="-7.2" r="4.8" fill="#fed7aa" stroke="#ffffff" stroke-width="1" />
+          <path d="M -5.1 -8 A 5.1 5.1 0 0 1 5.1 -8 Z" fill="${capFill}" stroke="#ffffff" stroke-width="1" />
+          <path d="M -2.2 -8 L 6.4 -7.5" stroke="${capFill}" stroke-width="1.9" stroke-linecap="round" />
+        </g>
         ${calloutHtml}
         ${moveWrapEnd}
       </g>
@@ -724,12 +972,13 @@ function renderDiamondSVG(container, options = {}) {
   }
 }
 
-// 初始化選位畫面
-function initSelectScreen() {
-  renderDiamondSVG(pickerDiamondWrap, { interactive: true });
-
+// 繪製位置卡片列表（含金手套勳章）
+function renderPositionGrid() {
+  const medals = loadMedals();
   positionGrid.innerHTML = POSITIONS.map((pos) => {
     const count = QUESTIONS.filter((q) => q.position === pos.id).length;
+    const tier = medals[pos.id]?.tier || 'none';
+    const meta = MEDAL_META[tier];
     return `
       <button class="pos-card" type="button" data-pos="${pos.id}">
         <div class="pos-card-top">
@@ -739,6 +988,7 @@ function initSelectScreen() {
         <div class="pos-name">${pos.name}</div>
         <div class="pos-role">${pos.role}</div>
         <div class="pos-count">題庫 ${count} 題（基礎 + U12 進階）</div>
+        <div class="pos-card-medal ${meta.cls}">${meta.icon} ${meta.label}</div>
       </button>
     `;
   }).join('');
@@ -746,6 +996,13 @@ function initSelectScreen() {
   positionGrid.querySelectorAll('.pos-card').forEach((card) => {
     card.addEventListener('click', () => startQuizForPosition(card.dataset.pos));
   });
+}
+
+// 初始化選位畫面
+function initSelectScreen() {
+  renderDiamondSVG(pickerDiamondWrap, { interactive: true });
+  renderTrophyCase();
+  renderPositionGrid();
 }
 
 // 切換畫面
@@ -860,7 +1117,13 @@ function renderCurrentQuestion() {
     });
   };
   drawQuizDiamond();
-  document.getElementById('btn-replay-diamond').addEventListener('click', drawQuizDiamond);
+  if (q.ball && q.ball.type !== 'none' && q.ball.from === 'HP') {
+    SoundFX.playBatCrack();
+  }
+  document.getElementById('btn-replay-diamond').addEventListener('click', () => {
+    SoundFX.playCatchPop();
+    drawQuizDiamond();
+  });
 
   // 題目與選項
   questionTitle.textContent = q.title;
@@ -979,6 +1242,11 @@ function handleAnswer(selectedIndex) {
     state.stage === 'basic' && isLastInStage && state.streak >= 5;
   if (justUnlockedU12) {
     state.unlockedAdvanced = true;
+    SoundFX.playGoldUnlock();
+  } else if (isCorrect) {
+    SoundFX.playOutCheer();
+  } else {
+    SoundFX.playWrongBuzz();
   }
 
   resultBanner.className = `result-banner ${isCorrect ? 'is-correct' : 'is-wrong'}`;
@@ -1022,25 +1290,30 @@ function renderSummary() {
   const total = state.history.length;
   const acc = Math.round((state.score / total) * 100);
 
+  const medalRes = recordPositionMedal(state.selectedPos.id, state.score, total, state.unlockedAdvanced);
+  if (medalRes.newTier === 'gold') {
+    SoundFX.playGoldUnlock();
+  }
+
   let rank = '潛力小新秀';
   let subtitle = '表現不錯喔！基礎題連續答對 5 題就能解鎖 U12 進階關卡，再試一次吧！';
   if (state.unlockedAdvanced) {
     if (acc === 100) {
       rank = '🏆 U12 全國賽金手套大師';
-      subtitle = `不可思議！你在「${state.selectedPos.name}」基礎與 U12 進階全部 10 題全對，具備少棒國手級守備觀念！`;
+      subtitle = `不可思議！你在「${state.selectedPos.name}」基礎與 U12 進階全部 10 題全對，已點亮 🏆【金手套】勳章！`;
     } else if (acc >= 80) {
       rank = '🔥 U12 進階挑戰成功';
-      subtitle = `太厲害了！你成功解鎖並完成「${state.selectedPos.name}」U12 進階關卡，實戰判斷力非常成熟！`;
+      subtitle = `太厲害了！你成功解鎖並完成「${state.selectedPos.name}」U12 進階關卡，獲得 🥈【銀手套】勳章（進階滿分即可拿金手套）！`;
     } else {
       rank = '⭐ U12 進階挑戰者';
-      subtitle = `恭喜成功解鎖「${state.selectedPos.name}」U12 進階題！多複習幾次戰術細節就會更強！`;
+      subtitle = `恭喜成功解鎖「${state.selectedPos.name}」U12 進階題，獲得 🥈【銀手套】勳章！多複習幾次就能拿下金手套！`;
     }
   } else if (acc >= 80) {
     rank = '先發主力球員';
-    subtitle = `差一點就連續答對 5 題解鎖 U12 進階題囉！再接再厲！`;
+    subtitle = `差一點就連續答對 5 題解鎖 U12 進階題囉！已獲得 🥉【銅手套】勳章，再接再厲！`;
   } else if (acc >= 60) {
     rank = '穩定輪替戰力';
-    subtitle = `基本觀念很棒，再複習一下答錯的「${state.selectedPos.name}」情境就會更穩！`;
+    subtitle = `基本觀念很棒，已獲得 🥉【銅手套】勳章！再複習一下答錯的「${state.selectedPos.name}」情境就會更穩！`;
   }
 
   document.getElementById('summary-rank-badge').textContent = rank;
@@ -1077,6 +1350,8 @@ function renderSummary() {
 // 回到選位畫面
 function goHome() {
   headerActions.classList.add('hidden');
+  renderTrophyCase();
+  renderPositionGrid();
   showScreen(screenSelect);
 }
 

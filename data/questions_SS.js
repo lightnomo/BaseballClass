@@ -73,7 +73,7 @@ QUESTIONS.push(
     id: 'SS-6', position: 'SS', title: '游擊後方淺飛球，與左外野手的優先權',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '2局下・平手',
     ball: { type: 'fly', from: 'HP', to: 'SS', label: '游擊後方草皮淺飛球' }, concept: '外野手正面迎球喊聲時，游擊手要禮讓閃開',
-    question: '打者打出游擊手後方草皮的淺飛球，你背對外野往後退追球，同時看到左外野手全力往前衝並且大喊「我有！（Mine!）」。這時你應該？',
+    question: '打者打出游擊手後方草皮的淺飛球，你背對外野往後退追球，同時看到左外野手全力往前衝並且大喊「My ball! My ball!」。這時你應該？',
     options: [
       '繼續伸手硬搶',
       '立刻煞車蹲低閃開路線並大喊「你接！」，把球讓給正面朝來球的左外野手穩穩接殺！',
@@ -81,7 +81,7 @@ QUESTIONS.push(
       '站著擋在左外野手前面'
     ],
     correctIndex: 1,
-    explanation: '正面迎球跑的左外野手接球視野最清楚！聽到隊友大喊「我有！」就立刻禮讓並閃開，兩個人才不會撞在一起漏球！'
+    explanation: '正面迎球跑的左外野手接球視野最清楚！聽到隊友大喊「My ball!」就立刻禮讓並閃開，兩個人才不會撞在一起漏球！'
   },
   {
     id: 'SS-7', position: 'SS', title: '游擊深處接球長傳一壘的腳步',
@@ -241,7 +241,7 @@ QUESTIONS.push(
     id: 'SS-18', position: 'SS', title: '當三壘手與游擊手中間（三游間）的慢速滾地球',
     outs: 0, bases: { first: false, second: false, third: false }, inningContext: '2局上・平手',
     ball: { type: 'ground', from: 'HP', to: 'SS', label: '三游間的慢滾地球' }, concept: '三壘手離一壘更近且正面，如果三壘手能搶到先讓三壘手；否則游擊手衝前大喊處理',
-    question: '打者打出三游之間的慢滾地球，你跟三壘手都跑過去。因為三壘手接球後往一壘轉身更近、傳球路線比較順，如果三壘手大喊「我來！」，游擊手應該？',
+    question: '打者打出三游之間的慢滾地球，你跟三壘手都跑過去。因為三壘手接球後往一壘轉身更近、傳球路線比較順，如果三壘手大喊「My ball!」，游擊手應該？',
     options: [
       '撞開三壘手自己接',
       '立刻煞車讓開並大喊「你接！」，讓三壘手穩穩接球傳一壘！',
@@ -347,7 +347,7 @@ QUESTIONS.push(
       '丟給裁判'
     ],
     correctIndex: 1,
-    explanation: '內野高飛必死球時打者已經出局，所以一二壘跑者失去強迫進壘的義務，如果不小心漏接他們沒跑的話沒事，有跑的話必須「觸殺」喔！當然，大喊「我來！」穩穩接進手套是最棒的！'
+    explanation: '內野高飛必死球時打者已經出局，所以一二壘跑者失去強迫進壘的義務，如果不小心漏接他們沒跑的話沒事，有跑的話必須「觸殺」喔！當然，大喊「My ball!」穩穩接進手套是最棒的！'
   },
   {
     id: 'SS-26', position: 'SS', title: '接二壘方向強襲球時「一壘有人」的守備站位',
@@ -478,16 +478,16 @@ QUESTIONS.push(
   {
     id: 'SS-35', position: 'SS', title: '兩人出局沒人在壘，二壘有什麼時候會需要游擊手跟二壘手溝通？',
     outs: 2, bases: { first: false, second: false, third: false }, inningContext: '1局上・平手',
-    ball: { type: 'ground', from: 'HP', to: 'SS', label: '二壘壘包正後方的中間方向滾地球' }, concept: '「中線球」誰接得順手誰接，大喊「我來！」避免撞在一起',
+    ball: { type: 'ground', from: 'HP', to: 'SS', label: '二壘壘包正後方的中間方向滾地球' }, concept: '「中線球」誰接得順手誰接，大喊「My ball!」避免撞在一起',
     question: '打者打出一顆正好穿過投手丘正上方、往二壘壘包飛過去的滾地球！你跟二壘手同時往二壘中間跑過去，應該怎麼避免兩個人撞在一起？',
     options: [
       '誰也不喊聲拼命衝過去',
-      '先看清楚並大聲喊「我來！」，另一位沒接球的人立刻煞車讓開並幫忙進二壘或一壘方向補位！',
+      '先看清楚並大聲喊「My ball!」，另一位沒接球的人立刻煞車讓開並幫忙進二壘或一壘方向補位！',
       '兩個人一起跳起來',
       '全部停下來不接'
     ],
     correctIndex: 1,
-    explanation: '投手丘正後方（二壘壘包附近）的中線球最需要喊聲！通常往「左邊跑接球」或正面比較順的人喊「我來！」，另一人立刻煞車避開！'
+    explanation: '投手丘正後方（二壘壘包附近）的中線球最需要喊聲！通常往「左邊跑接球」或正面比較順的人喊「My ball!」，另一人立刻煞車避開！'
   },
   {
     id: 'SS-36', position: 'SS', title: '如果一壘手接球漏掉，球滾向右外野界外區，游擊手呢？',
@@ -618,16 +618,16 @@ QUESTIONS.push(
   {
     id: 'SS-45', position: 'SS', title: '游擊手在中線跟「投手」接高飛球',
     outs: 1, bases: { first: false, second: false, third: false }, inningContext: '2局上・平手',
-    ball: { type: 'fly', from: 'HP', to: 'P', label: '投手丘後方內野高飛球' }, concept: '游擊手正面跑向內野視野比投手更好，大喊「我來！」接下',
+    ball: { type: 'fly', from: 'HP', to: 'P', label: '投手丘後方內野高飛球' }, concept: '游擊手正面跑向內野視野比投手更好，大喊「My ball!」接下',
     question: '打者打出一顆飛得高高的內野沖天砲，落點就在投手丘後面一點點。這時候游擊手跟投手誰接比較穩？',
     options: [
       '讓投手自己接',
-      '「游擊手」或二壘手大喊「我來！」往前衝接殺！因為內野手正面迎球視野最好、接球也最穩！',
+      '「游擊手」或二壘手大喊「My ball!」往前衝接殺！因為內野手正面迎球視野最好、接球也最穩！',
       '讓捕手跑過投手丘來接',
       '大家都不接'
     ],
     correctIndex: 1,
-    explanation: '投手背對本壘還要繞過投手丘的高土坡容易跌倒；游擊手從平地正面衝過來接球又穩又安全！記得大喊「我來！」讓投手閃開！'
+    explanation: '投手背對本壘還要繞過投手丘的高土坡容易跌倒；游擊手從平地正面衝過來接球又穩又安全！記得大喊「My ball!」讓投手閃開！'
   },
   {
     id: 'SS-46', position: 'SS', title: '當打者打出一二壘之間的滾地球，游擊手該怎麼動？',

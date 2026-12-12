@@ -240,16 +240,16 @@ QUESTIONS.push(
   {
     id: 'SS-U12-18', level: 'advanced', position: 'SS', title: '三游與左外野間小飛球（左外野手較遠沒喊聲）',
     outs: 0, bases: { first: false, second: false, third: false }, inningContext: '2局上・平手',
-    ball: { type: 'fly', from: 'HP', to: 'SS', label: '三壘、游擊、左外野之間的小飛球' }, concept: '左外野手太遠沒喊聲而游擊手追得到時，主動大喊「我有！」去接',
+    ball: { type: 'fly', from: 'HP', to: 'SS', label: '三壘、游擊、左外野之間的小飛球' }, concept: '左外野手太遠沒喊聲而游擊手追得到時，主動大喊「My ball!」去接',
     question: '打者打出一記落在三壘手、游擊手與左外野手之間草皮的淺高飛球！你往後追的時候沒聽到左外野手喊聲（距離比較遠），但你確定追得到！這時應該？',
     options: [
-      '自己大聲連續喊「我有！我有！」讓三壘手閃開，專心穩穩接殺',
+      '自己大聲連續喊「My ball! My ball!」讓三壘手閃開，專心穩穩接殺',
       '繼續沉默往後退讓給三壘手接，因為三壘手跑過來視線比較斜',
       '停下來等左外野手衝上來決定，因為外野手對內野高飛球有優先權',
       '跑進左外野草皮跟左外野手並排站著，誰比較順手就由誰伸手接'
     ],
     correctIndex: 0,
-    explanation: '只要外野手離得遠沒喊聲，游擊手在內野草皮上的接球範圍最大、速度最快，勇敢喊「我有！」去接就對了。'
+    explanation: '只要外野手離得遠沒喊聲，游擊手在內野草皮上的接球範圍最大、速度最快，勇敢喊「My ball!」去接就對了。'
   },
   {
     id: 'SS-U12-19', level: 'advanced', position: 'SS', title: '一三壘有人捕手假二真三傳向三壘時，游擊手在二壘的作用',
