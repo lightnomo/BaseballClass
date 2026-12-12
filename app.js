@@ -245,10 +245,17 @@ function renderTrophyCase() {
     ? `<div class="trophy-master-banner">👑 傳奇達成！9 個守備位置全數獲得金手套，你就是球隊的守備總教練！</div>`
     : '';
 
+  const resetBtnHtml = earnedCount > 0
+    ? `<button id="btn-reset-medals" class="btn-reset-medals" type="button">↺ 重置圖鑑</button>`
+    : '';
+
   trophyCaseEl.innerHTML = `
     <div class="trophy-header">
       <div class="trophy-title">🏆 金手套收集圖鑑</div>
-      <div class="trophy-progress-text">已收集金手套：${goldCount} / 9（已點亮 ${earnedCount} / 9 位置）</div>
+      <div class="trophy-header-right">
+        <div class="trophy-progress-text">已收集金手套：${goldCount} / 9（已點亮 ${earnedCount} / 9 位置）</div>
+        ${resetBtnHtml}
+      </div>
     </div>
     ${masterBanner}
     <div class="trophy-grid">
@@ -265,6 +272,22 @@ function renderTrophyCase() {
       }).join('')}
     </div>
   `;
+
+  const btnResetMedals = document.getElementById('btn-reset-medals');
+  if (btnResetMedals) {
+    btnResetMedals.addEventListener('click', () => {
+      if (window.confirm('確定要重置所有 9 個守備位置的金手套收集進度嗎？')) {
+        try {
+          localStorage.removeItem(MEDAL_STORAGE_KEY);
+        } catch (e) {
+          // 忽略錯誤
+        }
+        SoundFX.playCatchPop();
+        renderTrophyCase();
+        renderPositionGrid();
+      }
+    });
+  }
 
   trophyCaseEl.querySelectorAll('.trophy-slot').forEach((slot) => {
     slot.addEventListener('click', () => startQuizForPosition(slot.dataset.pos));
