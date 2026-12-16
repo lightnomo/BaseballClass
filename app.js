@@ -242,7 +242,7 @@ function renderTrophyCase() {
   const earnedCount = POSITIONS.filter((p) => (medals[p.id]?.tier || 'none') !== 'none').length;
 
   const masterBanner = goldCount === POSITIONS.length
-    ? `<div class="trophy-master-banner">👑 傳奇達成！9 個守備位置全數獲得金手套，你就是球隊的守備總教練！</div>`
+    ? `<div class="trophy-master-banner">👑 傳奇達成！${POSITIONS.length} 個位置全數獲得金手套，你就是球隊的守備與跑壘總教練！</div>`
     : '';
 
   const resetBtnHtml = earnedCount > 0
@@ -253,7 +253,7 @@ function renderTrophyCase() {
     <div class="trophy-header">
       <div class="trophy-title">🏆 金手套收集圖鑑</div>
       <div class="trophy-header-right">
-        <div class="trophy-progress-text">已收集金手套：${goldCount} / 9（已點亮 ${earnedCount} / 9 位置）</div>
+        <div class="trophy-progress-text">已收集金手套：${goldCount} / ${POSITIONS.length}（已點亮 ${earnedCount} / ${POSITIONS.length} 項目）</div>
         ${resetBtnHtml}
       </div>
     </div>
@@ -294,8 +294,68 @@ function renderTrophyCase() {
   });
 }
 
-// 根據選項文字推論球場上的守備動作（移動、補位、傳球、喊聲）
+// 根據選項文字推論球場上的守備／跑壘動作
 function inferActionFromOption(optionText, q) {
+  if (q.position === 'BR') {
+    const clauses = optionText
+      .split(/[，,；;。！!]/)
+      .map((s) => s.trim())
+      .filter((s) => s && !/^(不要|別|千萬不|絕對不|不可)/.test(s));
+    const activeText = clauses.join('，') || optionText;
+    const bases = q.bases || {};
+
+    let sprintFrom = 'HP';
+    if (/三壘跑者/.test(q.question) || (bases.third && !bases.first && !bases.second)) {
+      sprintFrom = '3B';
+    } else if (/二壘跑者/.test(q.question) || (bases.second && !bases.first)) {
+      sprintFrom = '2B';
+    } else if (/一壘跑者/.test(q.question) || bases.first) {
+      sprintFrom = '1B';
+    }
+
+    let sprintTo = sprintFrom;
+    let label = '跑壘判斷';
+    if (/衝本壘|回本壘|跑回本壘|進本壘|得分|衝向本壘/.test(activeText)) {
+      sprintTo = 'HP';
+      label = '全力衝回本壘';
+    } else if (/衝三壘|上三壘|跑向三壘|進佔三壘|跑三壘|直衝三壘/.test(activeText)) {
+      sprintTo = '3B';
+      label = '推進上三壘';
+    } else if (/回三壘|退回三壘|踩三壘/.test(activeText)) {
+      sprintTo = '3B';
+      label = '回三壘踩壘';
+    } else if (/衝二壘|上二壘|跑向二壘|繞過一壘|進佔二壘|盜二壘/.test(activeText)) {
+      sprintTo = '2B';
+      label = '推進上二壘';
+    } else if (/回二壘|退回二壘|踩二壘/.test(activeText)) {
+      sprintTo = '2B';
+      label = '回二壘踩壘';
+    } else if (/衝過一壘|跑向一壘|衝一壘|全力跑|橘色|界外安全壘包|踏一壘|踩一壘/.test(activeText)) {
+      sprintTo = '1B';
+      label = '全力衝過一壘';
+    } else if (/回一壘|退回一壘/.test(activeText)) {
+      sprintTo = '1B';
+      label = '快速退回一壘';
+    } else if (/一半|Halfway|中間|停在半路/i.test(activeText)) {
+      sprintTo = sprintFrom === '1B' ? '2B' : sprintFrom === '2B' ? '3B' : 'HP';
+      label = '離壘一半觀察';
+    } else if (/留在|原地|踩在|不動|等接殺/.test(activeText)) {
+      sprintTo = sprintFrom;
+      label = '踩壘待命';
+    }
+
+    return {
+      isBaserunner: true,
+      optionText,
+      sprintFrom,
+      sprintTo,
+      movePt: null,
+      throwTo: null,
+      callout: null,
+      summaryLabel: label
+    };
+  }
+
   const posPt = getPosCoord(q.position) || DIAMOND_COORDS[q.position];
   const clauses = optionText
     .split(/[，,；;。！!]/)
@@ -439,6 +499,58 @@ function inferActionFromOption(optionText, q) {
 
 // 推論選項導致的比賽結果（OUT / 雙殺 / SAFE / 失分 / 守住）
 function inferPlayOutcome(optionText, q, isOptionCorrect, action) {
+  if (q.position === 'BR') {
+    const sFrom = action.sprintFrom || '1B';
+    const sTo = action.sprintTo || sFrom;
+    if (isOptionCorrect) {
+      if (sTo === 'HP' && sFrom !== 'HP') {
+        return {
+          type: 'out',
+          stampText: '得分! +1分',
+          detailText: '安全跑回本壘得分',
+          atBase: 'HP',
+          sprintFrom: sFrom,
+          sprintTo: sTo
+        };
+      }
+      return {
+        type: 'out',
+        stampText: 'SAFE! 成功',
+        detailText: '正確跑壘判斷，安全保住／推進壘包',
+        atBase: sTo,
+        sprintFrom: sFrom !== sTo ? sFrom : null,
+        sprintTo: sFrom !== sTo ? sTo : null
+      };
+    }
+
+    if (/雙殺|Double Play/i.test(optionText)) {
+      return {
+        type: 'scored',
+        stampText: '雙殺 OUT!',
+        detailText: '跑壘判斷失誤導致雙殺出局',
+        atBase: sTo,
+        sprintFrom: sFrom !== sTo ? sFrom : null,
+        sprintTo: sFrom !== sTo ? sTo : null
+      };
+    }
+    if (/錯失|放棄|停|慢|看球/.test(optionText)) {
+      return {
+        type: 'safe',
+        stampText: '錯失機會!',
+        detailText: '猶豫或太慢起跑，錯失安全進壘機會',
+        atBase: sFrom
+      };
+    }
+    return {
+      type: 'scored',
+      stampText: 'OUT! 被抓到',
+      detailText: '跑壘失誤在壘間被封殺或觸殺出局',
+      atBase: sTo,
+      sprintFrom: sFrom !== sTo ? sFrom : null,
+      sprintTo: sFrom !== sTo ? sTo : null
+    };
+  }
+
   const fullText = `${optionText} ${q.title || ''} ${q.concept || ''}`;
   const bases = q.bases || {};
   const defaultTarget = action.throwTo || (q.ball && q.ball.to) || q.position;
@@ -748,7 +860,8 @@ function renderDiamondSVG(container, options = {}) {
         const sFrom = DIAMOND_COORDS[oc.sprintFrom];
         const sTo = DIAMOND_COORDS[oc.sprintTo];
         const sprintPathId = `sprint-path-${uid}`;
-        const sprintColor = isScoredOutcome ? '#ef4444' : '#f59e0b';
+        const sprintColor = isGoodOutcome ? '#22c55e' : isScoredOutcome ? '#ef4444' : '#f59e0b';
+        const capColor = isGoodOutcome ? '#16a34a' : isScoredOutcome ? '#dc2626' : '#d97706';
         const sprintDir = sTo.x >= sFrom.x ? 1 : -1;
         actionMoveHtml += `
           <path id="${sprintPathId}" d="M ${sFrom.x} ${sFrom.y} L ${sTo.x} ${sTo.y}"
@@ -756,7 +869,7 @@ function renderDiamondSVG(container, options = {}) {
           <g>
             <g transform="scale(${sprintDir}, 1)">
               <circle cx="0" cy="-5" r="4.5" fill="#fed7aa" stroke="#ffffff" stroke-width="1" />
-              <path d="M -4.5 -5.8 A 4.5 4.5 0 0 1 4.5 -5.8 Z" fill="#dc2626" stroke="#ffffff" stroke-width="1" />
+              <path d="M -4.5 -5.8 A 4.5 4.5 0 0 1 4.5 -5.8 Z" fill="${capColor}" stroke="#ffffff" stroke-width="1" />
               <rect x="-4" y="-0.5" width="8" height="6" rx="2.8" fill="${sprintColor}" stroke="#ffffff" stroke-width="1.2" />
             </g>
             <animateMotion dur="1.7s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.75;1" calcMode="linear">
@@ -875,7 +988,8 @@ function renderDiamondSVG(container, options = {}) {
   }
 
   // 9 個守備員節點（Q 版小人造型：球帽 + 球衣 + 守備手套）
-  const posNodesHtml = POSITIONS.map((p) => {
+  const fielders = POSITIONS.filter((p) => p.id !== 'BR');
+  const posNodesHtml = fielders.map((p) => {
     const pt = getPosCoord(p.id);
     const isHighlight = highlightPos === p.id;
     const isWrongHighlight = isHighlight && hasOverlay && actionOverlay.mode === 'wrong';
@@ -978,6 +1092,13 @@ function renderDiamondSVG(container, options = {}) {
 
       <!-- 9 個守備位置 -->
       ${posNodesHtml}
+
+      ${interactive ? `
+        <g class="svg-pos-node" data-pos="BR" transform="translate(332, 326)">
+          <rect class="svg-pos-jersey" x="-38" y="-14" width="76" height="28" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" />
+          <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#fde047">🏃 跑壘員</text>
+        </g>
+      ` : ''}
 
       <!-- 動態球動畫 -->
       ${movingBallHtml}

@@ -8,7 +8,8 @@ const POSITIONS = [
   { id: 'SS', num: '6', name: '游擊手', eng: 'Shortstop',     role: '內野中心、補位二/三壘與左外野轉傳' },
   { id: 'LF', num: '7', name: '左外野手', eng: 'Left Fielder', role: '接左邊飛球、擋下安打與三壘後方補位' },
   { id: 'CF', num: '8', name: '中外野手', eng: 'Center Fielder',role: '外野小隊長、大範圍追球與二壘補位' },
-  { id: 'RF', num: '9', name: '右外野手', eng: 'Right Fielder', role: '接右邊飛球、一壘後方補位與長傳內野' }
+  { id: 'RF', num: '9', name: '右外野手', eng: 'Right Fielder', role: '接右邊飛球、一壘後方補位與長傳內野' },
+  { id: 'BR', num: '🏃', name: '跑壘員', eng: 'Baserunner', role: '進壘判斷、離壘 Halfway、Tag up 與繞壘跑位' }
 ];
 
 // 各守備位置題庫會由 data/questions_*.js 依序加入此陣列
